@@ -113,6 +113,7 @@ class DrillViewModelTest {
         vm.select(q.correctIndex)
         vm.check()
         vm.check() // second call must be a no-op
+        assertTrue(m.settings.lastStudiedDay() != null)
         val s = vm.state.value
         assertTrue(s.answered)
         assertEquals(1, s.correctCount)

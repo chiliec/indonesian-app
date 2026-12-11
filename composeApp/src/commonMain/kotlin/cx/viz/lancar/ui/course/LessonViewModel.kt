@@ -166,6 +166,7 @@ class LessonViewModel(
         if (s.finished || (s.step !is Step.Theory && !s.checked)) return
         if (s.stepIndex + 1 >= lesson.steps.size) {
             module.course.markCompleted(lesson.id, s.score)
+            module.markStudied()
             _state.value = s.copy(finished = true)
         } else {
             _state.value = enter(s, s.stepIndex + 1)

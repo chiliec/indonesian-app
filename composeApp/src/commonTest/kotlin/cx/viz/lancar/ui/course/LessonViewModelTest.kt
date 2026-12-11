@@ -99,6 +99,7 @@ class LessonViewModelTest {
         v.check()                                   // score 2
         v.next()                                    // finish
         assertTrue(v.state.value.finished)
+        assertTrue(m.settings.lastStudiedDay() != null)
         assertEquals(2, v.state.value.score)
         assertEquals(mapOf("a" to 2), m.course.completed())
     }

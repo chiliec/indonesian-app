@@ -112,6 +112,7 @@ class DrillViewModel(
             module.progress.forCards(listOf(q.card.id))[q.card.id]
         )
         module.progress.recordAnswer(q.card.id, correct)
+        module.markStudied()
         val nowMastered = correct && !wasMastered
         _state.value = s.copy(
             answered = true,

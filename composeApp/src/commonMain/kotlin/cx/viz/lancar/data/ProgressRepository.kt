@@ -82,6 +82,8 @@ class ProgressRepository(
 
     fun reviewDeckCount(): Int = q.countReviewDeck().executeAsOne().toInt()
 
+    fun todayEpochDay(): Long = today()
+
     fun countDueWithin(days: Int): Int =
         q.countDueWithin(cutoff = today() + days).executeAsOne().toInt()
 

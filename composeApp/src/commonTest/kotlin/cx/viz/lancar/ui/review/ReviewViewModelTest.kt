@@ -161,6 +161,7 @@ class ReviewViewModelTest {
         vm.select(q.correctIndex)
         vm.check()
         vm.check()
+        assertEquals(100L, module.settings.lastStudiedDay())
         assertTrue(vm.state.value.answered)
         assertEquals(1, vm.state.value.correctCount)
         assertEquals(before + 1, module.progress.forCards(listOf(q.card.id))[q.card.id]!!.correct)

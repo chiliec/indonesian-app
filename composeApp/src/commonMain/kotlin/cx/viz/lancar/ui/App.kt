@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -22,6 +24,8 @@ import cx.viz.lancar.ui.theme.LancarTheme
 @Composable
 fun App(appModule: AppModule) {
     val accent by appModule.accent.collectAsState()
+    // Re-queue on background, not per answer: due counts in the text must reflect the finished session.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appModule.refreshReminders() }
     LancarTheme(accent = accent) {
         val nav = rememberNavController()
         // Typed routes render as "cx.viz.lancar.ui.Drill/{moduleId}" → "drill"; Main's tabs report themselves.

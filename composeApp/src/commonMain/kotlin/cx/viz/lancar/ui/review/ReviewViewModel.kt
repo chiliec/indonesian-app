@@ -79,6 +79,7 @@ class ReviewViewModel(
         if (s.answered) return
         val correct = sel == q.correctIndex
         module.progress.recordReview(q.card.id, correct)
+        module.markStudied()
         _state.value = s.copy(
             answered = true,
             correctCount = s.correctCount + if (correct) 1 else 0,
