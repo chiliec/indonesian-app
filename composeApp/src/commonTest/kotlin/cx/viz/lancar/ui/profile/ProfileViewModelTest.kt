@@ -5,13 +5,18 @@ import cx.viz.lancar.data.ContentRepository
 import cx.viz.lancar.data.ProgressRepository
 import cx.viz.lancar.data.SettingsRepository
 import cx.viz.lancar.db.LancarDatabase
+import cx.viz.lancar.platform.FakeScheduler
 import cx.viz.lancar.platform.NoopAudioPlayer
+import kotlinx.coroutines.runBlocking
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import cx.viz.lancar.ui.AppModule
 import cx.viz.lancar.ui.theme.Accent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ProfileViewModelTest {
+    private val fake = FakeScheduler()
     private fun module(): AppModule {
         @Suppress("SwallowedException")
         try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
@@ -23,6 +28,7 @@ class ProfileViewModelTest {
             progress = ProgressRepository(db),
             settings = SettingsRepository(db),
             audio = NoopAudioPlayer(),
+            reminders = fake,
         )
     }
 
@@ -75,5 +81,28 @@ class ProfileViewModelTest {
         ProfileViewModel(m).resetProgress()
         assertEquals(0, m.progress.modulePercent(listOf("a")))
         assertEquals(emptyMap(), m.course.completed())
+    }
+
+    @Test fun reminderToggleGranted() {
+        val vm = ProfileViewModel(module())
+        runBlocking { vm.setReminderEnabled(true) }
+        assertTrue(vm.state.value.reminderEnabled)
+        assertFalse(vm.state.value.reminderDenied)
+    }
+
+    @Test fun reminderToggleDeniedShowsHint() {
+        fake.grant = false
+        val vm = ProfileViewModel(module())
+        runBlocking { vm.setReminderEnabled(true) }
+        assertFalse(vm.state.value.reminderEnabled)
+        assertTrue(vm.state.value.reminderDenied)
+    }
+
+    @Test fun reminderTimePersists() {
+        val m = module()
+        val vm = ProfileViewModel(m)
+        vm.setReminderMinutes(450)
+        assertEquals(450, vm.state.value.reminderMinutes)
+        assertEquals(450, m.settings.reminderMinutes())
     }
 }

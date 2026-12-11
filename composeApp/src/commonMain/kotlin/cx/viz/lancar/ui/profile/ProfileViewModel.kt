@@ -11,6 +11,9 @@ data class ProfileUiState(
     val accent: Accent,
     val showListenText: Boolean,
     val autoPlay: Boolean,
+    val reminderEnabled: Boolean,
+    val reminderMinutes: Int,
+    val reminderDenied: Boolean = false,
 )
 
 class ProfileViewModel(private val module: AppModule) {
@@ -20,6 +23,8 @@ class ProfileViewModel(private val module: AppModule) {
             accent = module.accent.value,
             showListenText = module.settings.showListenText(),
             autoPlay = module.settings.autoPlayAudio(),
+            reminderEnabled = module.settings.reminderEnabled(),
+            reminderMinutes = module.settings.reminderMinutes(),
         ),
     )
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
@@ -42,6 +47,17 @@ class ProfileViewModel(private val module: AppModule) {
     fun setAutoPlay(on: Boolean) {
         module.settings.setAutoPlayAudio(on)
         _state.value = _state.value.copy(autoPlay = on)
+    }
+
+    /** Suspends while the OS permission prompt is up; a refusal leaves the switch off and raises the hint. */
+    suspend fun setReminderEnabled(on: Boolean) {
+        val enabled = module.setReminderEnabled(on)
+        _state.value = _state.value.copy(reminderEnabled = enabled, reminderDenied = on && !enabled)
+    }
+
+    fun setReminderMinutes(minutes: Int) {
+        module.setReminderMinutes(minutes)
+        _state.value = _state.value.copy(reminderMinutes = minutes)
     }
 
     fun resetProgress() {

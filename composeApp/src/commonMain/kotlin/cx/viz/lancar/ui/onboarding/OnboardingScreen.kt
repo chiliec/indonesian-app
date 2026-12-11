@@ -14,7 +14,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import cx.viz.lancar.ui.theme.ReminderTimeDialog
+import cx.viz.lancar.ui.theme.formatMinutes
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +37,14 @@ import cx.viz.lancar.ui.theme.topContentPadding
 
 @Composable
 fun OnboardingScreen(appModule: AppModule, onDone: () -> Unit) {
-    val vm = remember { OnboardingViewModel(appModule.settings) }
+    val vm = remember {
+        OnboardingViewModel(appModule.settings) { minutes ->
+            appModule.settings.setReminderMinutes(minutes)
+            appModule.setReminderEnabled(true)
+        }
+    }
+    val scope = rememberCoroutineScope()
+    var pickingTime by remember { mutableStateOf(false) }
     val state by vm.state.collectAsState()
     val accent = LocalAccentColor.current
 
@@ -65,7 +78,7 @@ fun OnboardingScreen(appModule: AppModule, onDone: () -> Unit) {
             Chip("Enak banget.", accent, LancarCream)
             Spacer(Modifier.weight(1f))
             PrimaryButton("Mulai — let's start", accent) { vm.next() }
-        } else {
+        } else if (state.step == 1) {
             Text("Siapa nama kamu?", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(8.dp))
             Text("What should we call you? (optional)", style = MaterialTheme.typography.bodyMedium, color = LancarSecondaryText)
@@ -78,12 +91,40 @@ fun OnboardingScreen(appModule: AppModule, onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.weight(1f))
-            PrimaryButton("Selesai ✓", accent) { vm.finish(); onDone() }
+            PrimaryButton("Lanjut →", accent) { vm.next() }
             Spacer(Modifier.height(4.dp))
             TextButton(onClick = vm::back, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text("← Kembali", color = LancarSecondaryText)
             }
+        } else {
+            Text("Mau diingatkan?", style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Want a daily nudge? Pick a time — it stays quiet on days you've already studied.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = LancarSecondaryText,
+            )
+            Spacer(Modifier.height(20.dp))
+            TextButton(onClick = { pickingTime = true }) {
+                Text("⏰ ${formatMinutes(state.reminderMinutes)}", style = MaterialTheme.typography.displaySmall, color = accent)
+            }
+            Spacer(Modifier.weight(1f))
+            PrimaryButton("Ingatkan saya — remind me", accent) {
+                scope.launch { vm.finishWithReminder(); onDone() }
+            }
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = { vm.finish(); onDone() }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text("Lewati — skip", color = LancarSecondaryText)
+            }
         }
+    }
+
+    if (pickingTime) {
+        ReminderTimeDialog(
+            minutes = state.reminderMinutes,
+            onConfirm = { vm.onReminderTimeChange(it); pickingTime = false },
+            onDismiss = { pickingTime = false },
+        )
     }
 }
 

@@ -27,6 +27,12 @@ import cx.viz.lancar.ui.AppModule
 import cx.viz.lancar.ui.theme.Accent
 import cx.viz.lancar.ui.theme.LancarAmber
 import cx.viz.lancar.ui.theme.LancarBorder
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.rememberCoroutineScope
+import cx.viz.lancar.ui.theme.ReminderTimeDialog
+import cx.viz.lancar.ui.theme.formatMinutes
+import kotlinx.coroutines.launch
 import cx.viz.lancar.ui.theme.LancarInk
 import cx.viz.lancar.ui.theme.LancarPanel
 import cx.viz.lancar.ui.theme.LancarSecondaryText
@@ -40,6 +46,8 @@ fun ProfileScreen(appModule: AppModule, onReplayOnboarding: () -> Unit) {
 
     var editingName by remember { mutableStateOf(false) }
     var confirmingReset by remember { mutableStateOf(false) }
+    var pickingTime by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     val topPad = topContentPadding(16.dp)
     val bottomPad = tabScreenBottomPadding()
@@ -47,6 +55,7 @@ fun ProfileScreen(appModule: AppModule, onReplayOnboarding: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
             .padding(PaddingValues(start = 22.dp, end = 22.dp, top = topPad, bottom = bottomPad)),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -91,6 +100,21 @@ fun ProfileScreen(appModule: AppModule, onReplayOnboarding: () -> Unit) {
                 vm.setAutoPlay(it)
             }
             Divider()
+            SettingToggleRow("🔔", "Pengingat harian", state.reminderEnabled) {
+                scope.launch { vm.setReminderEnabled(it) }
+            }
+            if (state.reminderEnabled) {
+                SettingRow("⏰", "Jam pengingat", formatMinutes(state.reminderMinutes)) { pickingTime = true }
+            }
+            if (state.reminderDenied) {
+                Text(
+                    "Notifications are off for Lancar — enable them in system settings.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LancarSecondaryText,
+                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
+                )
+            }
+            Divider()
             SettingRow("🗑️", "Reset mastery dan pelajaran", "") { confirmingReset = true }
             Divider()
             SettingRow("ℹ️", "Tentang", "Lancar 1.0")
@@ -112,6 +136,14 @@ fun ProfileScreen(appModule: AppModule, onReplayOnboarding: () -> Unit) {
             text = {
                 OutlinedTextField(value = draft, onValueChange = { draft = it }, singleLine = true)
             },
+        )
+    }
+
+    if (pickingTime) {
+        ReminderTimeDialog(
+            minutes = state.reminderMinutes,
+            onConfirm = { vm.setReminderMinutes(it); pickingTime = false },
+            onDismiss = { pickingTime = false },
         )
     }
 
