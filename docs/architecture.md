@@ -6,7 +6,7 @@
 UI (Compose, immutable UiState, one ViewModel per screen, unidirectional data flow)
 → domain (pure Kotlin: QuestionFactory, MasteryCalculator, Models)
 → data (ContentRepository = bundled JSON; ProgressRepository = SQLDelight)
-→ platform (AudioPlayer + DriverFactory via expect/actual — androidMain / iosMain only)
+→ platform (AudioPlayer, ReminderScheduler + DriverFactory via expect/actual — androidMain / iosMain only)
 ```
 
 ## Dependency rule
@@ -87,6 +87,17 @@ interface AudioPlayer {
 |---|---|---|
 | `androidMain` | `AudioPlayer.android.kt` | `MediaPlayer` |
 | `iosMain` | `AudioPlayer.ios.kt` | `AVAudioPlayer` |
+
+### ReminderScheduler
+
+Interface in `commonMain/platform/ReminderScheduler.kt`: `requestPermission()` and `replaceAll(reminders)` (cancel everything pending, queue the given list). `NoopReminderScheduler` is the test/default stub. Local notifications only.
+
+| Source set | File | Implementation |
+|---|---|---|
+| `androidMain` | `ReminderScheduler.android.kt` | WorkManager one-time work (inexact delivery, survives reboot) |
+| `iosMain` | `ReminderScheduler.ios.kt` | `UNUserNotificationCenter` time-interval triggers |
+
+`domain/ReminderPlanner.kt` decides what to queue (7-day window, today skipped once studied or once the time has passed). `AppModule.refreshReminders()` runs on app background and on setting changes; `AppModule.markStudied()` only stamps `last_studied_day`.
 
 ### DriverFactory
 

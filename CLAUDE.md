@@ -7,7 +7,7 @@ No backend. Content and audio are bundled resources. The only runtime network ca
 UI (Compose, immutable UiState, one ViewModel per screen, unidirectional data flow)
 → domain (pure Kotlin: QuestionFactory, MasteryCalculator)
 → data (ContentRepository = bundled JSON; ProgressRepository = SQLDelight)
-→ platform (AudioPlayer + SQLDelight DriverFactory via expect/actual, androidMain/iosMain only).
+→ platform (AudioPlayer, ReminderScheduler + SQLDelight DriverFactory via expect/actual, androidMain/iosMain only).
 
 - `domain` imports nothing from ui/data/platform/Android/iOS/Compose.
 - All randomness goes through an injected `kotlin.random.Random`.
@@ -69,6 +69,7 @@ Match this project's module name `composeApp` and package `cx.viz.lancar`.
 - **App shell** (5-tab floating pill bar: Beranda, Kursus, Kartu, Progres, Profil)
 - **Profile** — edit name, pick accent color (terracotta/green/blue), reset mastery, replay onboarding, about
 - **Accent theming** — `Accent` enum + `LocalAccentColor` CompositionLocal; persisted via `SettingsRepository`
+- **Study reminders** — local notifications only (no network): `platform/ReminderScheduler` (WorkManager on Android, `UNUserNotificationCenter` on iOS). `domain/planReminders` queues one per day for 7 days, skipping a day already studied; study call sites only stamp `last_studied_day` (`AppModule.markStudied`), the queue is rebuilt on app background (`ON_STOP` in `App.kt`) and on toggle/time change. Off by default; switch + time in Profil, optional onboarding step 3.
 - **Kursus** — 15-lesson guided course (Bisa Bahasa), `course.json`, linear unlock, 4 exercise types; progress in `lesson_progress`
 
 ## Out of scope (still deferred) — clean seams exist for later

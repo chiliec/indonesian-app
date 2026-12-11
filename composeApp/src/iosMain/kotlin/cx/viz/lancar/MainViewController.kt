@@ -9,6 +9,7 @@ import cx.viz.lancar.data.SettingsRepository
 import cx.viz.lancar.db.LancarDatabase
 import cx.viz.lancar.platform.Analytics
 import cx.viz.lancar.platform.IosAudioPlayer
+import cx.viz.lancar.platform.IosReminderScheduler
 import cx.viz.lancar.platform.IosSpeechRecognizer
 import cx.viz.lancar.platform.IosSpeechSynthesizer
 import cx.viz.lancar.ui.App
@@ -25,6 +26,7 @@ fun MainViewController() = ComposeUIViewController {
             audio = IosAudioPlayer(),
             tts = IosSpeechSynthesizer(),
             stt = IosSpeechRecognizer(),
+            reminders = IosReminderScheduler(),
         )
     }
     App(appModule)
