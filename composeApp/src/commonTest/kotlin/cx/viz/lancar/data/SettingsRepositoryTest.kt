@@ -63,4 +63,34 @@ class SettingsRepositoryTest {
         r.setAutoPlayAudio(true)
         assertTrue(r.autoPlayAudio())
     }
+
+    @Test fun reminderDefaults() {
+        val r = repo()
+        assertFalse(r.reminderEnabled())
+        assertEquals(1140, r.reminderMinutes())
+        assertNull(r.lastStudiedDay())
+    }
+
+    @Test fun reminderRoundTrip() {
+        val r = repo()
+        r.setReminderEnabled(true)
+        r.setReminderMinutes(450)
+        r.setLastStudiedDay(7)
+        assertTrue(r.reminderEnabled())
+        assertEquals(450, r.reminderMinutes())
+        assertEquals(7L, r.lastStudiedDay())
+    }
+
+    @Test fun reminderMinutesFallsBackOnGarbage() {
+        @Suppress("SwallowedException")
+        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        LancarDatabase.Schema.create(driver)
+        val db = LancarDatabase(driver)
+        val r = SettingsRepository(db)
+        db.settingsQueries.upsert(key = "reminder_minutes", value = "abc")
+        assertEquals(1140, r.reminderMinutes())
+        db.settingsQueries.upsert(key = "reminder_minutes", value = "5000")
+        assertEquals(1140, r.reminderMinutes())
+    }
 }
