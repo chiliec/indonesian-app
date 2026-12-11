@@ -37,6 +37,7 @@ kotlin {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.sqldelight.android)
+            implementation(libs.androidx.work)
         }
         commonMain.dependencies {
             implementation(compose.runtime)

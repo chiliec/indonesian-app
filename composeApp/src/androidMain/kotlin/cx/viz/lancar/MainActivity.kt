@@ -17,6 +17,7 @@ import cx.viz.lancar.data.SettingsRepository
 import cx.viz.lancar.db.LancarDatabase
 import cx.viz.lancar.platform.Analytics
 import cx.viz.lancar.platform.AndroidAudioPlayer
+import cx.viz.lancar.platform.AndroidReminderScheduler
 import cx.viz.lancar.platform.AndroidSpeechRecognizer
 import cx.viz.lancar.platform.AndroidSpeechSynthesizer
 import cx.viz.lancar.ui.App
@@ -26,25 +27,23 @@ import kotlin.coroutines.resume
 
 class MainActivity : ComponentActivity() {
 
-    // Bridges the ActivityResult callback back to the suspending caller in [requestMicPermission].
-    private var pendingMicPermission: ((Boolean) -> Unit)? = null
+    // Bridges the ActivityResult callback back to the suspending caller in [requestPermission].
+    private var pendingPermission: ((Boolean) -> Unit)? = null
 
     // Must be registered before the activity is STARTED — a member field satisfies that.
-    private val micPermissionLauncher =
+    private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            pendingMicPermission?.invoke(granted)
-            pendingMicPermission = null
+            pendingPermission?.invoke(granted)
+            pendingPermission = null
         }
 
-    /** Shows the RECORD_AUDIO prompt if not already granted; suspends until the user decides. */
-    private suspend fun requestMicPermission(): Boolean {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-        ) return true
+    /** Shows the runtime prompt for [permission] if not already granted; suspends until the user decides. */
+    private suspend fun requestPermission(permission: String): Boolean {
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) return true
         return suspendCancellableCoroutine { cont ->
-            pendingMicPermission = { granted -> cont.resume(granted) }
-            cont.invokeOnCancellation { pendingMicPermission = null }
-            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            pendingPermission = { granted -> cont.resume(granted) }
+            cont.invokeOnCancellation { pendingPermission = null }
+            permissionLauncher.launch(permission)
         }
     }
 
@@ -62,7 +61,10 @@ class MainActivity : ComponentActivity() {
             settings = SettingsRepository(db),
             audio = AndroidAudioPlayer(applicationContext),
             tts = AndroidSpeechSynthesizer(applicationContext),
-            stt = AndroidSpeechRecognizer(applicationContext, ::requestMicPermission),
+            stt = AndroidSpeechRecognizer(applicationContext) { requestPermission(Manifest.permission.RECORD_AUDIO) },
+            reminders = AndroidReminderScheduler(applicationContext) {
+                requestPermission(Manifest.permission.POST_NOTIFICATIONS)
+            },
         )
         setContent { App(appModule) }
     }
