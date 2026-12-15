@@ -1,1 +1,3 @@
-Anonymous usage analytics: Lancar now reports which screens are opened (screen name, app and OS version, device model — no identifiers, no learning data) to our own self-hosted Umami, so we can see which features matter. Words, audio and your progress stay fully offline. Privacy policy updated.
+New: Kursus, a 15-lesson guided beginner course. Each lesson has short theory slides, then exercises where you build sentences, fill gaps, choose and type answers. Lessons unlock one after another.
+
+New: optional daily study reminder. Pick a time in Profil; days you have already studied are skipped. Off by default, and it is a local notification — nothing leaves your device.

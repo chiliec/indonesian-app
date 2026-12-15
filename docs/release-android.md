@@ -66,8 +66,8 @@ manager + offsite). Losing the upload key means filing a Play upload-key reset.
 Set in `composeApp/build.gradle.kts` `defaultConfig`:
 
 - `versionCode` — integer, **must strictly increase** with every uploaded build.
-  Currently `5`. Bump by 1 each upload (even for re-uploads to the same track).
-- `versionName` — human string shown to users. Currently `"1.0.7"`.
+  Currently `6`. Bump by 1 each upload (even for re-uploads to the same track).
+- `versionName` — human string shown to users. Currently `"1.1.0"`.
 
 Keep `versionName` in sync with the iOS `MARKETING_VERSION` when releasing both.
 

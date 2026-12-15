@@ -82,7 +82,7 @@ There is no gitignored secrets file on iOS (unlike Android's `keystore.propertie
 
 Set in the Xcode target build settings (both configs):
 
-- `MARKETING_VERSION` — user-facing version. Currently **`1.0.7`**. This maps to
+- `MARKETING_VERSION` — user-facing version. Currently **`1.1.0`**. This maps to
   `CFBundleShortVersionString`. Keep in sync with Android `versionName`. Bump it in
   Xcode for each new user-facing version before tagging.
 - `CURRENT_PROJECT_VERSION` — build number. Currently **`1`** in the repo, but CI
