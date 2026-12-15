@@ -234,6 +234,8 @@ stores match:
 4. Kartu — flashcard back
 5. Progres — stats + Leitner boxes
 6. Drill — LISTEN-mode quiz
+7. Kursus — lesson list with completed, next and locked lessons (iOS only so far)
+8. Kursus — a fill-in exercise with an answer selected (iOS only so far)
 
 Procedure (mirrors Android, using `simctl`):
 ```bash
