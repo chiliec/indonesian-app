@@ -37,6 +37,7 @@ attributes = {
   "lootBox" => false,
   "messagingAndChat" => false,
   "parentalControls" => false,
+  "socialMedia" => false,
   "unrestrictedWebAccess" => false,
   "userGeneratedContent" => false,
   "ageRatingOverrideV2" => "NONE",
