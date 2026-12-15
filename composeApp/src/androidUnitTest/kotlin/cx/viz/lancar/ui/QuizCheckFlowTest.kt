@@ -16,6 +16,7 @@ import cx.viz.lancar.platform.NoopAudioPlayer
 import cx.viz.lancar.ui.drill.DrillScreen
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 
 private const val CHECK_MODULE = "check-module"
@@ -46,6 +47,7 @@ class QuizCheckFlowTest {
             progress = ProgressRepository(db),
             settings = settings,
             audio = NoopAudioPlayer(),
+            background = Dispatchers.Unconfined,
         )
         setContent {
             DrillScreen(

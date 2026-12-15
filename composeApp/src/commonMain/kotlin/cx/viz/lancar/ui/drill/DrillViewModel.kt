@@ -59,7 +59,7 @@ class DrillViewModel(
     init {
         scope.launch {
             pool = module.content.cards(moduleId)
-            val prog = withContext(Dispatchers.Default) {
+            val prog = withContext(module.background) {
                 module.progress.forCards(pool.map { it.id })
             }
             queue = pool.sortedBy { c ->
@@ -81,7 +81,7 @@ class DrillViewModel(
             return
         }
         val card = queue[index]
-        val prog = withContext(Dispatchers.Default) {
+        val prog = withContext(module.background) {
             module.progress.forCards(listOf(card.id))
         }
         val mastered = MasteryCalculator.isMastered(prog[card.id])

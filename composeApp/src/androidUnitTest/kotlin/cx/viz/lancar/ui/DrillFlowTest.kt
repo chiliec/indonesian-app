@@ -14,6 +14,7 @@ import cx.viz.lancar.platform.NoopAudioPlayer
 import cx.viz.lancar.ui.drill.DrillScreen
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 
 private const val TEST_MODULE = "test-module"
@@ -56,6 +57,7 @@ class DrillFlowTest {
             progress = ProgressRepository(db),
             settings = SettingsRepository(db),
             audio = NoopAudioPlayer(),
+            background = Dispatchers.Unconfined,
         )
         setContent {
             DrillScreen(

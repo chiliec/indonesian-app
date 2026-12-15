@@ -11,6 +11,7 @@ import cx.viz.lancar.platform.NoopReminderScheduler
 import cx.viz.lancar.platform.ReminderScheduler
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import cx.viz.lancar.platform.NoopSpeechRecognizer
@@ -18,6 +19,7 @@ import cx.viz.lancar.platform.NoopSpeechSynthesizer
 import cx.viz.lancar.platform.SpeechRecognizer
 import cx.viz.lancar.platform.SpeechSynthesizer
 import cx.viz.lancar.ui.theme.Accent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,8 @@ class AppModule(
     val questionFactory: QuestionFactory = QuestionFactory(),
     val course: CourseRepository = CourseRepository(progress.db),
     val reminders: ReminderScheduler = NoopReminderScheduler(),
+    /** Where blocking DB reads run. UI tests pass Dispatchers.Unconfined: the Compose test clock cannot wait for a real thread. */
+    val background: CoroutineContext = Dispatchers.Default,
     private val nowMinutes: () -> Int = {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).let { it.hour * 60 + it.minute }
     },
