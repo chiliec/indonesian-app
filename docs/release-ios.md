@@ -5,7 +5,10 @@ runbook; store copy (shared with Android) lives in
 [`store-listing.md`](store-listing.md). The Android counterpart is
 [`release-android.md`](release-android.md).
 
-> Status (2026-10-02): **`1.0.5` (build 4) is live on the App Store**; `1.0.6` (build 5)
+> Status (2026-12-16): **`1.1.0` (build 7) is submitted for App Store review** (Kursus course +
+> study reminders; tag `v1.1.0`). Release after approval is manual in App Store Connect.
+>
+> Earlier status (2026-10-02): **`1.0.5` (build 4) is live on the App Store**; `1.0.6` (build 5)
 > went to TestFlight only. **`1.0.7`** (anonymous Umami analytics, §4 / App Privacy
 > re-answer) is the release in flight — tag `v1.0.7`, then `release` + `submit` lanes. Also **LIVE on TestFlight (internal).** The internal group was
 > first established with build 1 of `1.0.2`, archived and uploaded by CI (§10), and
@@ -237,17 +240,18 @@ stores match:
 7. Kursus — lesson list with completed, next and locked lessons (iOS only so far)
 8. Kursus — a fill-in exercise with an answer selected (iOS only so far)
 
-Procedure (mirrors Android, using `simctl`):
+Procedure — `tools/ui-drive/run.sh` seeds demo progress (`scripts/gen_seed_sql.rb`), sets a
+clean status bar, and drives the installed app with an XCUITest bundle through
+`tools/ui-drive/store-shots.txt` (needs `xcodegen`). Scripted taps go through XCUITest
+because `idb` taps do nothing on Xcode 27:
 ```bash
-open -a Simulator                                   # foreground first (avoids surface timeout)
-xcrun simctl boot "<iPhone 16 Pro Max sim id>"
+xcrun simctl boot <sim id>                          # a 6.9" iPhone, or iPad Pro 12.9" (6th gen)
 xcrun simctl install <sim id> <app .app path>
-xcrun simctl launch <sim id> cx.viz.lancar
-# drive the UI, then:
-xcrun simctl io <sim id> screenshot docs/store-assets/ios/01-beranda.png
+xcrun simctl launch <sim id> cx.viz.lancar          # once, so the app database exists
+tools/ui-drive/run.sh <sim id> docs/store-assets/ios        # or docs/store-assets/ios-ipad
 ```
-Store the results under `docs/store-assets/ios/` (create it) to match
-`docs/store-assets/android/`.
+Look at the results before committing: the script taps by visible label, so a renamed
+lesson or button fails the run rather than producing a wrong shot.
 
 ---
 
@@ -458,19 +462,21 @@ as "appStoreVersions ... is not in valid state"). Findings + automation from the
 - **Age rating → 4+ — AUTOMATED.** `scripts/asc_age_rating.rb` sets the age-rating
   declaration (all content `NONE`, all booleans `false`) via the public Connect API
   (`AppInfo → AgeRatingDeclaration`, ASC API 1.3+ — it moved off `AppStoreVersion`).
-  Idempotent; confirmed `FOUR_PLUS`.
+  Idempotent; confirmed `FOUR_PLUS`. Apple adds questions over time: the 1.1.0 submit
+  failed with "missing a required attribute ... 'socialMedia'" until that field was added
+  to the script (2026-12-16) — expect the same shape of error for future additions.
 - **Content Rights → no third-party content — AUTOMATED.** One-off PATCH
   `v1/apps/<id>` with `contentRightsDeclaration = DOES_NOT_USE_THIRD_PARTY_CONTENT`.
 - **iPad Pro 12.9" screenshots — CAPTURED.** The app is universal
   (`TARGETED_DEVICE_FAMILY = "1,2"`), so Apple requires 2048×2732 iPad shots on top
   of the iPhone set. Captured on an `iPad Pro (12.9-inch) (6th gen)` sim
-  (iOS 26.4 runtime) driven by `.claude/skills/run-lancar/driver.py` + a seeded DB
+  (iOS 26.4 runtime) originally driven by an `idb` script (since removed; use `tools/ui-drive/run.sh`, §7) + a seeded DB
   (`scripts/gen_seed_sql.rb` → 983 mastered, 32 due today; sqlite3 into the sim
   container's `lancar.db`, then relaunch). Stored in `docs/store-assets/ios-ipad/`;
   the `release` lane stages them (prefixed `ipad-`) and deliver classifies by pixel
   size. Gotcha: the app pre-requests **Speech Recognition** at launch — a system
-  alert simctl can't pre-grant (no such privacy service); tap **Allow** via idb once
-  and it stops prompting.
+  alert simctl can't pre-grant (no such privacy service); the `allow` step in
+  `store-shots.txt` taps it.
 - **Pricing → Free — WEB UI.** Set in App Store Connect → Pricing and Availability.
   No safe API (appPriceSchedule needs a territory + free price-point graph; not worth
   mis-pricing a live app). Confirmed set (manualPrices: 1, base USA).

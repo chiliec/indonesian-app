@@ -31,4 +31,9 @@ COUNTS.each do |m, count|
          "VALUES ('#{id}',#{seen},#{correct},#{wrong},#{now_ms},#{box},#{due});"
   end
 end
+# Kursus: first four lessons done (best_score is the count of correct answers).
+puts "DELETE FROM lesson_progress;"
+{ "l01-sounds" => 10, "l02-selamat" => 11, "l03-people" => 12, "l04-word-order" => 11 }.each_with_index do |(id, score), j|
+  puts "INSERT INTO lesson_progress(lesson_id,completed_at,best_score) VALUES ('#{id}',#{now_ms - (4 - j) * 86_400_000},#{score});"
+end
 puts "COMMIT;"

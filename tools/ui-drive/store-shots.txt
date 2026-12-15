@@ -1,0 +1,41 @@
+launch
+sleep 3
+allow
+shot 01-beranda
+tap Kursus
+sleep 2
+shot 07-kursus
+tap Ada and punya
+sleep 2
+tap Lanjut
+sleep 1
+tap Lanjut
+sleep 1
+tap Lanjut
+sleep 2
+tap punya
+sleep 1
+shot 08-kursus-lesson
+launch
+sleep 3
+tap Kartu
+sleep 2
+shot 02-kartu-modules
+tap Module 1
+sleep 2
+shot 03-kartu-card-front
+tapxy 0.5 0.45
+sleep 2
+shot 04-kartu-card-back
+launch
+sleep 3
+tap Progres
+sleep 2
+shot 05-progres
+tap Beranda
+sleep 1
+tap Module 1
+sleep 2
+allow
+sleep 2
+shot 06-drill

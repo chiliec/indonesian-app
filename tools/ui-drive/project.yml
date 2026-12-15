@@ -1,0 +1,12 @@
+name: UIDrive
+options: { bundleIdPrefix: cx.viz.uidrive, deploymentTarget: { iOS: "17.0" } }
+targets:
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO }
+schemes:
+  UIDrive:
+    build: { targets: { UITests: [test] } }
+    test: { targets: [UITests] }

@@ -8,8 +8,9 @@ store copy (shared with iOS) lives in [`store-listing.md`](store-listing.md).
 > steps need a Google Play Console account, which does not exist yet.
 >
 > **Android ships today via GitHub Releases** — latest is
-> [Lancar 1.0.7](https://github.com/chiliec/indonesian-app/releases/tag/v1.0.7)
-> (universal APK, `versionCode 5`). See "Distribution today" below.
+> [Lancar 1.1.0](https://github.com/chiliec/indonesian-app/releases/tag/v1.1.0)
+> (universal APK, `versionCode 6`). The screenshots in `docs/store-assets/android/` predate
+> the Kursus tab (4-tab bar) and need recapturing on an emulator before a Play listing. See "Distribution today" below.
 
 ---
 
@@ -97,8 +98,8 @@ $BT/aapt2 dump badging composeApp/build/outputs/apk/release/composeApp-release.a
 $BT/apksigner verify --print-certs composeApp/build/outputs/apk/release/composeApp-release.apk
 
 # 3. Publish (APK name must carry the version — it's the user-facing download).
-cp composeApp/build/outputs/apk/release/composeApp-release.apk lancar-1.0.7.apk
-gh release create v1.0.7 lancar-1.0.7.apk --title "Lancar 1.0.7" --notes-file notes.md
+cp composeApp/build/outputs/apk/release/composeApp-release.apk lancar-1.1.0.apk
+gh release create v1.1.0 lancar-1.1.0.apk --title "Lancar 1.1.0" --notes-file notes.md
 ```
 
 - **Signing cert must match previous releases** or the update fails to install over an

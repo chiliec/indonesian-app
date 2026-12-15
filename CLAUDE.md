@@ -58,8 +58,8 @@ Always run `./gradlew` from the repo root (`/Users/babin/Develop/Pet/indonesian-
 - **Simulator IDs are not stable** (wiped by disk cleanups/resets) — get the current one with
   `xcrun simctl list devices`.
 - **Xcode 27 has no Simulator.app** — the device window is `open -a DeviceHub`. `idb` taps do nothing
-  there; drive the UI with an XCUITest bundle targeting `XCUIApplication(bundleIdentifier:
-  "cx.viz.lancar")` instead. `simctl` install/launch/screenshot still work.
+  there; drive the UI with the XCUITest script runner in `tools/ui-drive/` instead
+  (`run.sh` also captures the store screenshots). `simctl` install/launch/screenshot still work.
 
 ## Agent skills
 Match this project's module name `composeApp` and package `cx.viz.lancar`.

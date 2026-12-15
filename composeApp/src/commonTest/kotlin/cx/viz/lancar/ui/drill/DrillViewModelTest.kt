@@ -49,7 +49,7 @@ class DrillViewModelTest {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         LancarDatabase.Schema.create(driver)
         val db = LancarDatabase(driver)
-        return AppModule(FakeContent(), ProgressRepository(db), SettingsRepository(db), NoopAudioPlayer())
+        return AppModule(FakeContent(), ProgressRepository(db), SettingsRepository(db), NoopAudioPlayer(), background = Dispatchers.Unconfined)
     }
 
     private fun module(content: ContentRepository, audio: AudioPlayer): AppModule {
@@ -58,13 +58,7 @@ class DrillViewModelTest {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         LancarDatabase.Schema.create(driver)
         val db = LancarDatabase(driver)
-        return AppModule(content, ProgressRepository(db), SettingsRepository(db), audio)
-    }
-
-    // DrillViewModel hops to Dispatchers.Default inside init/emitQuestion, so emission
-    // is async even under Unconfined. Poll with a bounded wait.
-    private fun waitFor(cond: () -> Boolean) {
-        repeat(200) { if (cond()) return; Thread.sleep(10) }
+        return AppModule(content, ProgressRepository(db), SettingsRepository(db), audio, background = Dispatchers.Unconfined)
     }
 
     @Test fun seedsRevealTextFromSettings() {
@@ -85,7 +79,6 @@ class DrillViewModelTest {
     @Test fun selectRecordsNothing() {
         val m = module()
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         val cardId = vm.state.value.question!!.card.id
         vm.select(0)
         assertEquals(0, vm.state.value.selected)
@@ -97,7 +90,6 @@ class DrillViewModelTest {
     @Test fun reselectingOverwritesSelection() {
         val m = module()
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         vm.select(0)
         vm.select(2)
         assertEquals(2, vm.state.value.selected)
@@ -108,7 +100,6 @@ class DrillViewModelTest {
     @Test fun checkCommitsOnceAndIsIdempotent() {
         val m = module()
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         val q = vm.state.value.question!!
         vm.select(q.correctIndex)
         vm.check()
@@ -124,7 +115,6 @@ class DrillViewModelTest {
     @Test fun checkWithoutSelectionDoesNothing() {
         val m = module()
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         val cardId = vm.state.value.question!!.card.id
         vm.check()
         assertFalse(vm.state.value.answered)
@@ -148,9 +138,7 @@ class DrillViewModelTest {
         val m = module(FakeContent(), audio)
         m.settings.setAutoPlayAudio(false) // keep the recording clean
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         vm.playAudio(slow = true)
-        waitFor { audio.played.isNotEmpty() }
         assertEquals(listOf("c-1.m4a" to SLOW_RATE), audio.played)
         vm.dispose()
     }
@@ -160,9 +148,7 @@ class DrillViewModelTest {
         val m = module(FakeContent(), audio)
         m.settings.setAutoPlayAudio(false)
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         vm.playAudio()
-        waitFor { audio.played.isNotEmpty() }
         assertEquals(listOf("c-1.m4a" to 1f), audio.played)
         assertFalse(vm.state.value.playing) // fake returns duration 0 -> clears immediately
         vm.dispose()
@@ -172,7 +158,6 @@ class DrillViewModelTest {
         val audio = RecordingAudio()
         val m = module(FakeContent(), audio) // autoPlay defaults on; cards have audio -> LISTEN
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { audio.played.isNotEmpty() }
         assertEquals(listOf("c-1.m4a" to 1f), audio.played)
         vm.dispose()
     }
@@ -182,7 +167,6 @@ class DrillViewModelTest {
         val m = module(FakeContent(), audio)
         m.settings.setAutoPlayAudio(false)
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null } // wait until first question emitted
         assertTrue(audio.played.isEmpty())
         vm.dispose()
     }
@@ -191,7 +175,6 @@ class DrillViewModelTest {
         val audio = RecordingAudio()
         val m = module(FakeNoAudioContent(), audio) // TEXT mode, autoPlay on
         val vm = DrillViewModel(m, TEST_MODULE, dispatcher = Dispatchers.Unconfined)
-        waitFor { vm.state.value.question != null }
         assertTrue(audio.played.isEmpty())
         vm.dispose()
     }
