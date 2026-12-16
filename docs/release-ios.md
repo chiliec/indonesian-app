@@ -5,8 +5,9 @@ runbook; store copy (shared with Android) lives in
 [`store-listing.md`](store-listing.md). The Android counterpart is
 [`release-android.md`](release-android.md).
 
-> Status (2026-12-16): **`1.1.0` (build 7) is submitted for App Store review** (Kursus course +
-> study reminders; tag `v1.1.0`). Release after approval is manual in App Store Connect.
+> Status (2026-12-16): **`1.1.0` (build 7) is live on the App Store** (Kursus course +
+> study reminders; tag `v1.1.0`). Release after approval is manual: the button in App Store
+> Connect, or `POST /v1/appStoreVersionReleaseRequests` with the version id.
 >
 > Earlier status (2026-10-02): **`1.0.5` (build 4) is live on the App Store**; `1.0.6` (build 5)
 > went to TestFlight only. **`1.0.7`** (anonymous Umami analytics, §4 / App Privacy
