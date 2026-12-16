@@ -1,6 +1,6 @@
 package cx.viz.lancar.data
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.db.LancarDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,10 +10,7 @@ import kotlin.test.assertTrue
 
 class SettingsRepositoryTest {
     private fun repo(): SettingsRepository {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         return SettingsRepository(LancarDatabase(driver))
     }
 
@@ -82,10 +79,7 @@ class SettingsRepositoryTest {
     }
 
     @Test fun reminderMinutesFallsBackOnGarbage() {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         val r = SettingsRepository(db)
         db.settingsQueries.upsert(key = "reminder_minutes", value = "abc")

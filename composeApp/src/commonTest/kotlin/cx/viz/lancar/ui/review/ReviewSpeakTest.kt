@@ -1,6 +1,6 @@
 package cx.viz.lancar.ui.review
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.data.ContentRepository
 import cx.viz.lancar.data.MIXED_ID
 import cx.viz.lancar.data.ProgressRepository
@@ -37,10 +37,7 @@ private class FakeRecognizer(
 
 class ReviewSpeakTest {
     private fun module(recognizer: SpeechRecognizer): AppModule {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) {}
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         var day = 10L
         val progress = ProgressRepository(db) { day }

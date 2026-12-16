@@ -1,6 +1,6 @@
 package cx.viz.lancar.ui.drill
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.data.ContentRepository
 import cx.viz.lancar.data.ProgressRepository
 import cx.viz.lancar.data.SettingsRepository
@@ -44,19 +44,13 @@ private class FakeNoAudioContent : ContentRepository() {
 
 class DrillViewModelTest {
     private fun module(): AppModule {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         return AppModule(FakeContent(), ProgressRepository(db), SettingsRepository(db), NoopAudioPlayer(), background = Dispatchers.Unconfined)
     }
 
     private fun module(content: ContentRepository, audio: AudioPlayer): AppModule {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         return AppModule(content, ProgressRepository(db), SettingsRepository(db), audio, background = Dispatchers.Unconfined)
     }

@@ -1,6 +1,6 @@
 package cx.viz.lancar.ui.profile
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.data.ContentRepository
 import cx.viz.lancar.data.ProgressRepository
 import cx.viz.lancar.data.SettingsRepository
@@ -18,10 +18,7 @@ import kotlin.test.assertEquals
 class ProfileViewModelTest {
     private val fake = FakeScheduler()
     private fun module(): AppModule {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         return AppModule(
             content = ContentRepository(),

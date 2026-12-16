@@ -205,9 +205,9 @@ permission) — these forms are quick:
   - *Location → Approximate location* — purpose Analytics (derived server-side from
     the IP, which is not stored).
   Progress and settings stay on-device in SQLDelight — not "collection".
-- **App content / privacy policy:** Play requires a privacy-policy URL. Draft one
-  stating "no data collected, no accounts, fully offline" and host it (e.g. a GitHub
-  Pages page). **← the one artifact still to create.**
+- **App content / privacy policy:** Play requires a privacy-policy URL. Use the live one,
+  https://chiliec.github.io/indonesian-app/privacy.html (source `docs/privacy.html`,
+  shared with iOS; it covers the anonymous analytics).
 - **Content rating (IARC questionnaire):** educational vocabulary app, no objectionable
   content → expect "Everyone / PEGI 3".
 - **Target audience:** not directed at children (choose 13+ to avoid Families policy
@@ -243,15 +243,13 @@ requires the full store listing + all content forms complete.
 - [ ] `jarsigner -verify` reports "jar verified" with `CN=Lancar`
 - [ ] Screenshots + feature graphic + 512 icon on hand
 - [ ] Store text copied from `store-listing.md`
-- [ ] Privacy-policy URL live
+- [x] Privacy-policy URL live
 - [ ] Data-safety / content-rating / target-audience forms answered
 
 ---
 
 ## Known follow-ups (not blockers for internal testing)
 
-- **Privacy-policy URL** — must be authored + hosted before Production (and for the
-  App content form).
 - **R8/minify** — release currently ships un-minified (`isMinifyEnabled = false`).
   Enabling R8 shrinks the APK but needs keep-rules verified against the KMP/SQLDelight/
   serialization stack; defer until there's a reason.

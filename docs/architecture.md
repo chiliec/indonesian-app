@@ -48,7 +48,7 @@ Pure Kotlin. No framework imports.
 - `SettingsRepository.kt` — SQLDelight-backed KV store (`app_settings` table); exposes `displayName`, `setDisplayName`, `onboardingSeen`, `markOnboardingSeen`, `accentName`, `setAccentName`
 - `DriverFactory.kt` — `expect class` with `createDriver(): SqlDriver`; platform `actual` implementations in `androidMain` and `iosMain`
 
-**Schema note:** Adding the `app_settings` table (Task 1) bumped the logical schema. Existing installs require a clean reinstall to get the new table — SQLDelight 2.0.2's Gradle DSL does not expose a `schemaVersion` setter, so formal migrations are deferred until a SQLDelight upgrade.
+**Schema note:** schema changes ship as numbered migrations (`sqldelight/cx/viz/lancar/db/N.sqm`), so existing installs upgrade in place. Every `.sq` edit needs a matching `.sqm`; CI enforces it with `verifySqlDelightMigration`.
 
 ### Course (Kursus)
 - `files/content/course.json` → `ContentRepository.course()` → `List<Lesson>` (sealed `Step`: theory / build / fill / choose / type, discriminator `type`).
@@ -116,9 +116,8 @@ expect class DriverFactory {
 
 ## Deferred-feature seams
 
-The following are intentionally absent from v1 and have placeholder stubs to mark the gap:
+Speech (`platform/SpeechRecognizer`, `SpeechSynthesizer`) and spaced repetition
+(`domain/LeitnerScheduler`, the Review screen) have shipped. Still absent:
 
-- **STT / TTS** — no speech input or output; `PRODUCE` mode uses multiple-choice only
-- **SRS (spaced repetition)** — mastery is a simple correct-count threshold; no scheduling algorithm
 - **Sync** — progress is local-only; no cloud backend
 - `NoopAudioPlayer` is the canonical seam marker for audio: it compiles and tests cleanly while doing nothing

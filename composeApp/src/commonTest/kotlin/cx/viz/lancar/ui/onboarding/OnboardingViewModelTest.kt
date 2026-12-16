@@ -1,6 +1,6 @@
 package cx.viz.lancar.ui.onboarding
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.data.SettingsRepository
 import cx.viz.lancar.db.LancarDatabase
 import cx.viz.lancar.ui.theme.formatMinutes
@@ -12,10 +12,7 @@ import kotlin.test.assertTrue
 
 class OnboardingViewModelTest {
     private fun settings(): SettingsRepository {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         return SettingsRepository(LancarDatabase(driver))
     }
 

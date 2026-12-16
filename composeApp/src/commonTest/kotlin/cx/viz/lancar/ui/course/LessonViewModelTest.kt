@@ -1,6 +1,6 @@
 package cx.viz.lancar.ui.course
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.data.ContentRepository
 import cx.viz.lancar.data.ProgressRepository
 import cx.viz.lancar.data.SettingsRepository
@@ -30,10 +30,7 @@ private class FakeCourseContent : ContentRepository() {
 
 class LessonViewModelTest {
     private fun module(): AppModule {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         return AppModule(FakeCourseContent(), ProgressRepository(db), SettingsRepository(db), NoopAudioPlayer())
     }

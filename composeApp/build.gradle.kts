@@ -57,7 +57,6 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.sqldelight.jvm)
         }
         val androidUnitTest by getting {
             @OptIn(ExperimentalComposeLibrary::class)

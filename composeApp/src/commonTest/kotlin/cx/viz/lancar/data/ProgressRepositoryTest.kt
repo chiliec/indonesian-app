@@ -1,6 +1,6 @@
 package cx.viz.lancar.data
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.db.LancarDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,10 +8,7 @@ import kotlin.test.assertTrue
 
 class ProgressRepositoryTest {
     private fun repo(today: () -> Long = { 0L }): ProgressRepository {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         return ProgressRepository(LancarDatabase(driver), today)
     }
 

@@ -1,6 +1,6 @@
 package cx.viz.lancar.ui.progres
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import cx.viz.lancar.testDriver
 import cx.viz.lancar.data.ContentRepository
 import cx.viz.lancar.data.MIXED_ID
 import cx.viz.lancar.data.ProgressRepository
@@ -25,10 +25,7 @@ private class FakeProgresContent : ContentRepository() {
 
 class ProgresViewModelTest {
     private fun setup(content: ContentRepository, today: () -> Long): AppModule {
-        @Suppress("SwallowedException")
-        try { Class.forName("org.sqlite.JDBC") } catch (_: ClassNotFoundException) { }
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        LancarDatabase.Schema.create(driver)
+        val driver = testDriver()
         val db = LancarDatabase(driver)
         return AppModule(content, ProgressRepository(db, today), SettingsRepository(db), NoopAudioPlayer())
     }
